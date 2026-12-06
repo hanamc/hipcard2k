@@ -1,0 +1,30 @@
+name: build
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Giai nen source
+        run: unzip -q -o Card2k-source.zip
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      # Bo qua test de ra jar nhanh. Muon chay test thi bo -DskipTests
+      - name: Build
+        run: mvn -B package -DskipTests
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Card2k-jar
+          path: target/Card2k-*.jar
+          if-no-files-found: error
